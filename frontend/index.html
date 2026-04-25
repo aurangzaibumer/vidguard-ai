@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VidGuard AI</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="header__title">VidGuard AI</div>
+      <div class="header__subtitle">Upload • Detect • Search • Alerts • Analytics</div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h2>1) Upload video</h2>
+        <div class="row">
+          <input id="fileInput" type="file" accept="video/mp4" />
+          <button id="uploadBtn">Upload & Process</button>
+        </div>
+        <progress id="uploadProgress" value="0" max="100" style="width: 100%; margin-top: 10px; display: none"></progress>
+        <div id="uploadStatus" class="muted"></div>
+      </section>
+
+      <section class="grid">
+        <section class="card">
+          <h2>2) Video player</h2>
+          <div class="muted">Current video_id: <span id="videoIdLabel">-</span></div>
+          <video id="videoPlayer" controls class="video"></video>
+        </section>
+
+        <section class="card">
+          <h2>3) Analytics</h2>
+          <div class="kpis">
+            <div class="kpi">
+              <div class="kpi__label">Frames w/ person</div>
+              <div id="kpiPerson" class="kpi__value">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi__label">Frames w/ car</div>
+              <div id="kpiCar" class="kpi__value">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi__label">Frames w/ bicycle</div>
+              <div id="kpiBicycle" class="kpi__value">-</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi__label">Alerts</div>
+              <div id="kpiAlerts" class="kpi__value">-</div>
+            </div>
+          </div>
+          <button id="refreshAnalyticsBtn" class="secondary">Refresh analytics</button>
+        </section>
+      </section>
+
+      <section class="grid">
+        <section class="card">
+          <h2>4) Search</h2>
+          <div class="row">
+            <select id="searchQuery">
+              <option value="person">person</option>
+              <option value="car">car</option>
+              <option value="bicycle">bicycle</option>
+            </select>
+            <button id="searchBtn">Search</button>
+          </div>
+          <div id="searchStatus" class="muted"></div>
+          <div id="searchResults" class="results"></div>
+        </section>
+
+        <section class="card">
+          <h2>5) Alerts</h2>
+          <button id="refreshAlertsBtn" class="secondary">Refresh alerts</button>
+          <div id="alertsStatus" class="muted"></div>
+          <div id="alertsList" class="results"></div>
+        </section>
+      </section>
+
+      <section class="card">
+        <h2>6) Results (frames)</h2>
+        <button id="loadResultsBtn" class="secondary">Load frames list</button>
+        <div id="resultsStatus" class="muted"></div>
+        <div id="framesList" class="results"></div>
+      </section>
+    </main>
+
+    <footer class="footer muted">
+      Backend API default: <code id="apiBaseLabel"></code>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
+

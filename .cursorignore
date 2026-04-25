@@ -1,0 +1,18 @@
+.venv/
+**/__pycache__/
+**/*.pyc
+
+# Local data/artifacts (can get huge)
+backend/storage/
+backend/db.sqlite*
+
+# Common ML artifacts
+*.pt
+*.onnx
+*.engine
+
+# Large media that can slow/crash indexing
+*.mp4
+*.mov
+*.avi
+*.mkv

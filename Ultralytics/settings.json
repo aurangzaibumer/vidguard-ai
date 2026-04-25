@@ -1,0 +1,21 @@
+{
+  "settings_version": "0.0.6",
+  "datasets_dir": "/Users/aurangzaib.umer/Documents/projects/datasets",
+  "weights_dir": "/Users/aurangzaib.umer/Documents/projects/weights",
+  "runs_dir": "/Users/aurangzaib.umer/Documents/projects/runs",
+  "uuid": "d7ec45657e136c899b4ffc69008c547844e954ecc492ee2fd33a058d1b46b8f8",
+  "sync": true,
+  "api_key": "",
+  "openai_api_key": "",
+  "clearml": true,
+  "comet": true,
+  "dvc": true,
+  "hub": true,
+  "mlflow": true,
+  "neptune": true,
+  "raytune": true,
+  "tensorboard": false,
+  "wandb": false,
+  "vscode_msg": true,
+  "openvino_msg": true
+}
