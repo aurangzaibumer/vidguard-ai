@@ -9,10 +9,11 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
 
+from backend.routes.live import router as live_router
 from backend.routes.query import router as query_router
 from backend.routes.upload import router as upload_router
 from backend.services import db as db_service
-from backend.services.detector import YoloV8Detector
+from backend.services.detector import YoloDetector
 from backend.services.paths import StoragePaths
 
 
@@ -50,6 +51,7 @@ def create_app() -> FastAPI:
     storage = StoragePaths(backend_dir=BACKEND_DIR)
     storage.videos_dir.mkdir(parents=True, exist_ok=True)
     storage.frames_dir.mkdir(parents=True, exist_ok=True)
+    storage.clips_dir.mkdir(parents=True, exist_ok=True)
 
     db_path = BACKEND_DIR / "db.sqlite"
     con = db_service.connect(db_path=db_path)
@@ -58,7 +60,7 @@ def create_app() -> FastAPI:
     finally:
         con.close()
 
-    detector = YoloV8Detector("yolov8n.pt")
+    detector = YoloDetector()
 
     app.add_middleware(DbSessionMiddleware, db_path=db_path)
     app.state.storage = storage
@@ -66,6 +68,7 @@ def create_app() -> FastAPI:
 
     app.include_router(upload_router)
     app.include_router(query_router)
+    app.include_router(live_router)
 
     app.mount("/static", StaticFiles(directory=str(storage.storage_dir)), name="static")
 

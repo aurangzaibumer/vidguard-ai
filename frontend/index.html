@@ -3,93 +3,169 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VidGuard AI</title>
+    <title>VidGuard AI — Intelligent CCTV Analytics</title>
     <link rel="stylesheet" href="./styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   </head>
   <body>
-    <header class="header">
-      <div class="header__title">VidGuard AI</div>
-      <div class="header__subtitle">Upload • Detect • Search • Alerts • Analytics</div>
-    </header>
+    <section id="landing" class="landing">
+      <div class="landing__inner">
+        <h1 class="landing__title">VidGuard AI</h1>
+        <p class="landing__lead">
+          YOLO11 detection, ByteTrack tracking, R3D-18 action clips, and searchable events — a CPU-first
+          prototype with optional GPU acceleration.
+        </p>
+        <button id="startDashboardBtn" class="landing__cta">Open dashboard</button>
+        <p class="muted landing__hint">Backend API: <code id="apiBaseLanding"></code></p>
+      </div>
+    </section>
 
-    <main class="container">
-      <section class="card">
-        <h2>1) Upload video</h2>
-        <div class="row">
-          <input id="fileInput" type="file" accept="video/mp4" />
-          <button id="uploadBtn">Upload & Process</button>
+    <div id="dashboard" class="dashboard hidden">
+      <aside class="sidebar">
+        <div class="sidebar__brand">VidGuard AI</div>
+        <nav class="sidebar__nav">
+          <button type="button" data-route="upload" class="nav-btn nav-btn--active">Upload video</button>
+          <button type="button" data-route="live" class="nav-btn">Live feed</button>
+          <button type="button" data-route="events" class="nav-btn">Events</button>
+          <button type="button" data-route="analytics" class="nav-btn">Analytics</button>
+          <button type="button" data-route="alerts" class="nav-btn">Alerts</button>
+        </nav>
+        <div class="sidebar__meta muted">
+          <div>video_id</div>
+          <div id="sidebarVideoId" class="mono">-</div>
         </div>
-        <progress id="uploadProgress" value="0" max="100" style="width: 100%; margin-top: 10px; display: none"></progress>
-        <div id="uploadStatus" class="muted"></div>
-      </section>
+      </aside>
 
-      <section class="grid">
-        <section class="card">
-          <h2>2) Video player</h2>
-          <div class="muted">Current video_id: <span id="videoIdLabel">-</span></div>
-          <video id="videoPlayer" controls class="video"></video>
+      <main class="dashboard__main">
+        <header class="topbar">
+          <div>
+            <div class="topbar__title" id="panelTitle">Upload video</div>
+            <div class="muted" id="panelSubtitle">MP4 upload and background processing</div>
+          </div>
+          <div class="topbar__actions">
+            <label class="muted small">camera_id</label>
+            <input id="cameraIdInput" type="text" placeholder="uploaded" class="input-inline" />
+          </div>
+        </header>
+
+        <section id="panel-upload" class="panel">
+          <div class="card">
+            <h2>Upload &amp; process</h2>
+            <div class="row">
+              <input id="fileInput" type="file" accept="video/mp4" />
+              <button id="uploadBtn">Upload &amp; Process</button>
+            </div>
+            <progress id="uploadProgress" value="0" max="100" class="progress"></progress>
+            <div id="uploadStatus" class="muted"></div>
+          </div>
+
+          <div class="card">
+            <h2>Video player</h2>
+            <div class="muted">Current video_id: <span id="videoIdLabel">-</span></div>
+            <video id="videoPlayer" controls class="video"></video>
+          </div>
+
+          <div class="card">
+            <h2>Frames</h2>
+            <button id="loadResultsBtn" class="secondary">Load extracted frames</button>
+            <div id="resultsStatus" class="muted"></div>
+            <div id="framesList" class="results"></div>
+          </div>
         </section>
 
-        <section class="card">
-          <h2>3) Analytics</h2>
-          <div class="kpis">
-            <div class="kpi">
-              <div class="kpi__label">Frames w/ person</div>
-              <div id="kpiPerson" class="kpi__value">-</div>
+        <section id="panel-live" class="panel hidden">
+          <div class="card">
+            <h2>Live CCTV (RTSP)</h2>
+            <p class="muted">
+              Starts a background worker that reads sequential frames from an RTSP URL and runs the same pipeline.
+              Use env <code>VIDGUARD_LIVE_MAX_FRAMES</code> on the worker host to cap CPU load.
+            </p>
+            <div class="row">
+              <input id="rtspUrlInput" type="text" class="input-wide" placeholder="rtsp://user:pass@host:554/stream" />
+              <button id="startLiveBtn">Start live session</button>
             </div>
-            <div class="kpi">
-              <div class="kpi__label">Frames w/ car</div>
-              <div id="kpiCar" class="kpi__value">-</div>
+            <div id="liveStatus" class="muted"></div>
+          </div>
+        </section>
+
+        <section id="panel-events" class="panel hidden">
+          <div class="card">
+            <h2>Pipeline events</h2>
+            <button id="refreshEventsBtn" class="secondary">Refresh events</button>
+            <div id="eventsStatus" class="muted"></div>
+            <div id="eventsList" class="results"></div>
+          </div>
+        </section>
+
+        <section id="panel-analytics" class="panel hidden">
+          <div class="card">
+            <h2>Summary</h2>
+            <div class="kpis kpis--wide">
+              <div class="kpi">
+                <div class="kpi__label">Frames w/ person</div>
+                <div id="kpiPerson" class="kpi__value">-</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi__label">Frames w/ car</div>
+                <div id="kpiCar" class="kpi__value">-</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi__label">Frames w/ bicycle</div>
+                <div id="kpiBicycle" class="kpi__value">-</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi__label">Alerts</div>
+                <div id="kpiAlerts" class="kpi__value">-</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi__label">Pipeline events</div>
+                <div id="kpiEvents" class="kpi__value">-</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi__label">Violence-related events</div>
+                <div id="kpiViolence" class="kpi__value">-</div>
+              </div>
             </div>
-            <div class="kpi">
-              <div class="kpi__label">Frames w/ bicycle</div>
-              <div id="kpiBicycle" class="kpi__value">-</div>
+            <button id="refreshAnalyticsBtn" class="secondary">Refresh analytics</button>
+          </div>
+
+          <div class="grid">
+            <div class="card">
+              <h2>Object frequency</h2>
+              <canvas id="chartObjects" height="180"></canvas>
             </div>
-            <div class="kpi">
-              <div class="kpi__label">Alerts</div>
-              <div id="kpiAlerts" class="kpi__value">-</div>
+            <div class="card">
+              <h2>Event timeline (30s buckets)</h2>
+              <canvas id="chartTimeline" height="180"></canvas>
             </div>
           </div>
-          <button id="refreshAnalyticsBtn" class="secondary">Refresh analytics</button>
         </section>
-      </section>
 
-      <section class="grid">
-        <section class="card">
-          <h2>4) Search</h2>
-          <div class="row">
-            <select id="searchQuery">
-              <option value="person">person</option>
-              <option value="car">car</option>
-              <option value="bicycle">bicycle</option>
-            </select>
-            <button id="searchBtn">Search</button>
+        <section id="panel-alerts" class="panel hidden">
+          <div class="card">
+            <h2>Smart search</h2>
+            <div class="row">
+              <input id="searchTextInput" type="text" class="input-wide" placeholder='Try: violent events, crowd, car near people, or "person"' />
+              <button id="smartSearchBtn">Search</button>
+            </div>
+            <div id="searchStatus" class="muted"></div>
+            <div id="searchResults" class="results"></div>
           </div>
-          <div id="searchStatus" class="muted"></div>
-          <div id="searchResults" class="results"></div>
+
+          <div class="card">
+            <h2>Alerts</h2>
+            <button id="refreshAlertsBtn" class="secondary">Refresh alerts</button>
+            <div id="alertsStatus" class="muted"></div>
+            <div id="alertsList" class="results"></div>
+          </div>
         </section>
 
-        <section class="card">
-          <h2>5) Alerts</h2>
-          <button id="refreshAlertsBtn" class="secondary">Refresh alerts</button>
-          <div id="alertsStatus" class="muted"></div>
-          <div id="alertsList" class="results"></div>
-        </section>
-      </section>
-
-      <section class="card">
-        <h2>6) Results (frames)</h2>
-        <button id="loadResultsBtn" class="secondary">Load frames list</button>
-        <div id="resultsStatus" class="muted"></div>
-        <div id="framesList" class="results"></div>
-      </section>
-    </main>
-
-    <footer class="footer muted">
-      Backend API default: <code id="apiBaseLabel"></code>
-    </footer>
+        <footer class="footer muted">
+          API: <code id="apiBaseLabel"></code>
+        </footer>
+      </main>
+    </div>
 
     <script src="./app.js"></script>
   </body>
 </html>
-
