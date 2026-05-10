@@ -18,3 +18,7 @@ class StoragePaths:
     def frames_dir(self) -> Path:
         return self.storage_dir / "frames"
 
+    @property
+    def clips_dir(self) -> Path:
+        return self.storage_dir / "clips"
+
