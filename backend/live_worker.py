@@ -38,9 +38,13 @@ def main(argv: list[str]) -> int:
         row = db_service.get_video(con, args.video_id)
         camera_id = args.camera_id.strip() or (row.get("camera_id") if row else "") or "live_cam"
 
-        cap = cv2.VideoCapture(args.rtsp_url)
+        cap = cv2.VideoCapture(args.rtsp_url, cv2.CAP_FFMPEG)
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 2)
+        for _ in range(10):
+            cap.read()
+        print("Stream opened:", cap.isOpened())
         if not cap.isOpened():
-            raise RuntimeError(f"Failed to open RTSP stream: {args.rtsp_url}")
+            raise RuntimeError("Failed to open RTSP stream")
 
         detector = YoloDetector()
         recognizer = ActionRecognizer()

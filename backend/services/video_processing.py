@@ -299,9 +299,10 @@ def process_rtsp_stream(
         if max_proc_frames is not None and proc_idx >= max_proc_frames:
             break
 
-        ok, frame = cap.read()
-        if not ok or frame is None:
-            break
+        ret, frame = cap.read()
+        print("Frame read:", ret)
+        if not ret or frame is None:
+            continue
 
         tracked = track_frame(detector, frame)
 
