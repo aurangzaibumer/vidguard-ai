@@ -5,3 +5,4 @@ ultralytics
 opencv-python
 torch
 torchvision
+google-generativeai
